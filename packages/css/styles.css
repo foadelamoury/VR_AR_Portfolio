@@ -773,19 +773,207 @@ img {
   padding: 0 2.75rem;
 }
 
-.portfolio__content iframe {
-  border: none;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 0.5rem;
-  justify-self: center;
+/* Each slide is a showcase card: the media fills the card with a short
+   overlay; "More details" slides the media left and the full text in. */
+.showcase {
+  --showcase-speed: 0.55s;
+  display: flex;
+  align-items: center;
+  max-width: 840px;
+  margin: 0 auto;
 }
 
-.portfolio__img {
+.showcase__media {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(135deg, hsl(190, 45%, 18%), hsl(190, 30%, 6%));
+  box-shadow: 0 8px 24px hsla(190, 40%, 10%, 0.25);
+  transition: flex-basis var(--showcase-speed) ease;
+}
+
+/* Blurred copy of the poster fills the space around covers of any shape. */
+.showcase__media::before {
+  content: "";
+  position: absolute;
+  inset: -1.5rem;
+  z-index: -1;
+  background: var(--poster) center / cover no-repeat;
+  filter: blur(18px) brightness(0.55);
+}
+
+.showcase__poster {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 315px;
-  border-radius: 0.5rem;
-  justify-self: center;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+}
+
+.showcase__media:hover .showcase__poster {
+  transform: scale(1.03);
+}
+
+.showcase__media iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  z-index: 3;
+  background-color: #000;
+}
+
+.showcase__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 2px solid hsla(0, 0%, 100%, 0.85);
+  border-radius: 50%;
+  background-color: hsla(190, 69%, 30%, 0.9);
+  color: #fff;
+  font-size: 2.25rem;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 6px 20px hsla(0, 0%, 0%, 0.35);
+  transition: transform 0.3s ease, background-color 0.3s;
+}
+
+.showcase__play i {
+  margin-left: 0.2rem;
+}
+
+.showcase__play:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  background-color: hsl(190, 69%, 30%);
+}
+
+.showcase__overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 3rem 1.5rem 1.25rem;
+  color: #fff;
+  background: linear-gradient(to top, hsla(0, 0%, 0%, 0.85), hsla(0, 0%, 0%, 0.55) 55%, transparent);
+  transition: transform 0.35s ease, opacity 0.3s ease;
+}
+
+.showcase__media:hover .showcase__overlay,
+.showcase__media:focus-within .showcase__overlay {
+  transform: translateY(-0.5rem);
+}
+
+.showcase__title {
+  color: #fff;
+  font-size: var(--h2-font-size);
+  margin-bottom: 0.25rem;
+}
+
+.showcase__tagline {
+  font-size: var(--small-font-size);
+  color: hsl(0, 0%, 88%);
+  margin-bottom: var(--mb-0-5);
+}
+
+.showcase__more,
+.showcase__back {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 0.25rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--small-font-size);
+  font-weight: var(--font-medium);
+  cursor: pointer;
+}
+
+.showcase__more {
+  color: #fff;
+}
+
+.showcase__more i,
+.showcase__back i {
+  font-size: 1.1rem;
+  transition: transform 0.3s;
+}
+
+.showcase__more:hover i {
+  transform: translateX(0.25rem);
+}
+
+.showcase__back {
+  color: var(--first-color);
+}
+
+.showcase__back:hover i {
+  transform: translateX(-0.25rem);
+}
+
+.showcase__details {
+  flex: 0 0 0;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(2rem);
+  transition: flex-basis var(--showcase-speed) ease,
+              opacity 0.35s ease,
+              transform var(--showcase-speed) ease,
+              visibility 0s linear var(--showcase-speed);
+}
+
+.showcase__body {
+  min-width: 15rem;
+  padding-left: 2rem;
+}
+
+.showcase__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+/* Open: media moves left, details slide in on the right. */
+.showcase--open .showcase__media {
+  flex-basis: 50%;
+}
+
+.showcase--open .showcase__details {
+  flex-basis: 50%;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: flex-basis var(--showcase-speed) ease,
+              opacity 0.4s ease 0.2s,
+              transform var(--showcase-speed) ease,
+              visibility 0s;
+}
+
+.showcase--open .showcase__overlay,
+.showcase--playing .showcase__overlay,
+.showcase--playing .showcase__play {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.showcase--open .showcase__play {
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.75rem;
 }
 
 .portfolio__title {
@@ -1055,6 +1243,55 @@ img {
 
 /*==================== MEDIA QUERIES ====================*/
 /* For small devices */
+@media screen and (max-width: 767px) {
+  .showcase {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .showcase__media,
+  .showcase--open .showcase__media {
+    flex-basis: auto;
+    width: 100%;
+  }
+  .showcase__details,
+  .showcase--open .showcase__details {
+    flex-basis: auto;
+    display: grid;
+    grid-template-rows: 0fr;
+    transform: translateY(-0.5rem);
+    transition: grid-template-rows var(--showcase-speed) ease,
+                opacity 0.3s ease,
+                transform var(--showcase-speed) ease,
+                visibility 0s linear var(--showcase-speed);
+  }
+  .showcase--open .showcase__details {
+    grid-template-rows: 1fr;
+    transform: none;
+    transition: grid-template-rows var(--showcase-speed) ease,
+                opacity 0.4s ease 0.15s,
+                transform var(--showcase-speed) ease,
+                visibility 0s;
+  }
+  .showcase__body {
+    min-width: 0;
+    min-height: 0;
+    padding: 1.25rem 0 0;
+  }
+  .showcase__overlay {
+    padding: 2.5rem 1rem 0.85rem;
+  }
+  .showcase__tagline {
+    display: none;
+  }
+  .showcase__play,
+  .showcase--open .showcase__play {
+    top: 36%;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.5rem;
+  }
+}
+
 @media screen and (max-width: 380px) {
   .container {
     margin-left: var(--mb-1);
@@ -1149,7 +1386,6 @@ img {
 
   .about__container,
   .skills_container,
-  .portfolio__content,
   .project__container,
   .contact__container,
   .footer__container {
@@ -1266,9 +1502,6 @@ img {
     .services__modal-content {
       width: 450px;
     }
-    .portfolio__content {
-      align-items: center;
-    }
     .project {
       text-align: initial;
     }
@@ -1326,7 +1559,6 @@ img {
     grid-template-columns: repeat(auto-fit, 238px);
   }
   .portfolio__content {
-    column-gap: 5rem;
     padding: 0 5rem;
   }
 

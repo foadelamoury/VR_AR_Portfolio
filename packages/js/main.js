@@ -92,8 +92,43 @@ modalCloses.forEach((modalClose) => {
 });
 
 /*==================== PORTFOLIO SWIPER  ====================*/
+/* Showcase cards: "More details" opens the text beside the media, the play
+   button loads the video only when asked. Clicks are delegated because Swiper's
+   loop mode clones slides. */
+function resetShowcase(card) {
+  card.classList.remove("showcase--open", "showcase--playing");
+  card.querySelectorAll(".showcase__media iframe").forEach((frame) => frame.remove());
+}
+
+document.addEventListener("click", (event) => {
+  const more = event.target.closest(".showcase__more");
+  const back = event.target.closest(".showcase__back");
+  const play = event.target.closest("button.showcase__play");
+
+  if (more) {
+    more.closest(".showcase").classList.add("showcase--open");
+  } else if (back) {
+    back.closest(".showcase").classList.remove("showcase--open");
+  } else if (play) {
+    const card = play.closest(".showcase");
+    const frame = document.createElement("iframe");
+    frame.src = play.dataset.embed;
+    frame.title = play.getAttribute("aria-label").replace(/^Play the /, "");
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.allowFullscreen = true;
+    play.closest(".showcase__media").append(frame);
+    card.classList.add("showcase--playing");
+  }
+});
+
 let swiperPortfolio = new Swiper(".portfolio__container", {
   loop: true,
+
+  on: {
+    slideChangeTransitionStart() {
+      this.el.querySelectorAll(".showcase").forEach(resetShowcase);
+    },
+  },
 
   navigation: {
     nextEl: ".swiper-button-next",
