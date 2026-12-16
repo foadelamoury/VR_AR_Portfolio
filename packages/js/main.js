@@ -97,7 +97,7 @@ modalCloses.forEach((modalClose) => {
    loop mode clones slides. */
 function resetShowcase(card) {
   card.classList.remove("showcase--open", "showcase--playing");
-  card.querySelectorAll(".showcase__media iframe").forEach((frame) => frame.remove());
+  card.querySelectorAll(".showcase__media iframe, .showcase__media video").forEach((player) => player.remove());
 }
 
 document.addEventListener("click", (event) => {
@@ -111,12 +111,24 @@ document.addEventListener("click", (event) => {
     back.closest(".showcase").classList.remove("showcase--open");
   } else if (play) {
     const card = play.closest(".showcase");
-    const frame = document.createElement("iframe");
-    frame.src = play.dataset.embed;
-    frame.title = play.getAttribute("aria-label").replace(/^Play the /, "");
-    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    frame.allowFullscreen = true;
-    play.closest(".showcase__media").append(frame);
+    const title = play.getAttribute("aria-label").replace(/^Play the /, "");
+    let player;
+    if (play.dataset.video) {
+      // Videos hosted with the site play in the browser's own player.
+      player = document.createElement("video");
+      player.src = play.dataset.video;
+      player.controls = true;
+      player.autoplay = true;
+      player.playsInline = true;
+      player.setAttribute("aria-label", title);
+    } else {
+      player = document.createElement("iframe");
+      player.src = play.dataset.embed;
+      player.title = title;
+      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      player.allowFullscreen = true;
+    }
+    play.closest(".showcase__media").append(player);
     card.classList.add("showcase--playing");
   }
 });

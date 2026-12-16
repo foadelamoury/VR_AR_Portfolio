@@ -818,7 +818,8 @@ img {
   transform: scale(1.03);
 }
 
-.showcase__media iframe {
+.showcase__media iframe,
+.showcase__media video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -826,6 +827,7 @@ img {
   border: none;
   z-index: 3;
   background-color: #000;
+  object-fit: contain;
 }
 
 .showcase__play {
